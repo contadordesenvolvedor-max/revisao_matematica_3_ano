@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisão - Medição de Tempo</title>
+    <style>
+        :root {
+            --color-primary: #2180c8;
+            --color-primary-light: #e3f2fd;
+            --color-success: #4caf50;
+            --color-error: #f44336;
+            --color-warning: #ff9800;
+            --color-bg: #f5f7fa;
+            --color-card: #ffffff;
+            --color-text: #2c3e50;
+            --color-text-light: #7f8c8d;
+            --radius: 12px;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #1565c0 100%);
+            color: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 0.95em;
+            opacity: 0.95;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 6px;
+            border-radius: 3px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4caf50;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .nav-btn.active {
+            background: white;
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .content {
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: var(--color-card);
+            padding: 25px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .card h2 {
+            color: var(--color-primary);
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .card h3 {
+            color: var(--color-text);
+            margin-top: 20px;
+            margin-bottom: 12px;
+            font-size: 1.05em;
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .question:last-child {
+            border-bottom: none;
+        }
+
+        .question p {
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .question small {
+            color: var(--color-text-light);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option {
+            background: var(--color-primary-light);
+            border: 2px solid transparent;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option:hover {
+            background: #bbdefb;
+            border-color: var(--color-primary);
+        }
+
+        .option input[type="radio"],
+        .option input[type="checkbox"] {
+            cursor: pointer;
+        }
+
+        .option.selected {
+            background: #c8e6c9;
+            border-color: var(--color-success);
+        }
+
+        .option.correct {
+            background: #c8e6c9;
+            border-color: var(--color-success);
+        }
+
+        .option.incorrect {
+            background: #ffcdd2;
+            border-color: var(--color-error);
+        }
+
+        .input-field {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(33, 128, 200, 0.1);
+        }
+
+        .clock-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .clock {
+            width: 150px;
+            height: 150px;
+            border: 8px solid var(--color-primary);
+            border-radius: 50%;
+            position: relative;
+            background: white;
+            box-shadow: inset 0 0 0 2px var(--color-primary);
+        }
+
+        .clock::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--color-primary);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .clock-number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            color: var(--color-primary);
+        }
+
+        .hand {
+            position: absolute;
+            left: 50%;
+            bottom: 50%;
+            transform-origin: bottom center;
+            background: var(--color-primary);
+        }
+
+        .hour-hand {
+            width: 4px;
+            height: 35px;
+            margin-left: -2px;
+        }
+
+        .minute-hand {
+            width: 3px;
+            height: 45px;
+            margin-left: -1.5px;
+            background: #666;
+        }
+
+        .btn {
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #1565c0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(33, 128, 200, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--color-text-light);
+            margin-left: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6c7d;
+        }
+
+        .result {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.correct {
+            background: #c8e6c9;
+            color: #2e7d32;
+            border-left: 4px solid var(--color-success);
+        }
+
+        .result.incorrect {
+            background: #ffcdd2;
+            color: #c62828;
+            border-left: 4px solid var(--color-error);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin: 15px 0;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            background: white;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .calendar-day:hover {
+            border-color: var(--color-primary);
+            background: var(--color-primary-light);
+        }
+
+        .calendar-day.selected {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .time-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 12px 0;
+        }
+
+        .time-input {
+            width: 80px;
+            padding: 10px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .timer-display {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--color-primary);
+            text-align: center;
+            padding: 20px;
+            background: var(--color-primary-light);
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .week-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .day-option {
+            padding: 10px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .day-option:hover {
+            border-color: var(--color-primary);
+            background: var(--color-primary-light);
+        }
+
+        .day-option.selected {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .summary-table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        .summary-table td {
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .summary-table td:first-child {
+            font-weight: 600;
+            background: var(--color-primary-light);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            background: #fff9c4;
+            border-left: 4px solid var(--color-warning);
+            border-radius: 4px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, var(--color-success) 0%, #2e7d32 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            border-left: 4px solid var(--color-primary);
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            color: #1565c0;
+        }
+
+        @media (max-width: 600px) {
+            .clock {
+                width: 120px;
+                height: 120px;
+            }
+
+            .nav-buttons {
+                gap: 5px;
+            }
+
+            .nav-btn {
+                padding: 6px 12px;
+                font-size: 0.85em;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            header h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Revisão para Prova - Medição de Tempo</h1>
+            <p>Prepare-se bem! Resolva os exercícios e teste seus conhecimentos.</p>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <div class="nav-buttons" id="navButtons"></div>
+        </header>
+
+        <!-- SEÇÃO 1: HORAS E MINUTOS -->
+        <div id="section1" class="content active">
+            <div class="card">
+                <h2>🕐 Seção 1: Lendo as Horas</h2>
+                <div class="instructions">
+                    <strong>Objetivo:</strong> Aprender a ler horas em relógios analógicos.
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 1:</strong> Qual hora o relógio está marcando?</p>
+                    <div class="clock-container">
+                        <div>
+                            <div class="clock">
+                                <div class="hand hour-hand" style="transform: rotate(120deg);"></div>
+                                <div class="hand minute-hand" style="transform: rotate(0deg);"></div>
+                            </div>
+                            <p style="text-align: center; margin-top: 10px;"><small>Relógio A</small></p>
+                        </div>
+                        <div>
+                            <div class="clock">
+                                <div class="hand hour-hand" style="transform: rotate(180deg);"></div>
+                                <div class="hand minute-hand" style="transform: rotate(180deg);"></div>
+                            </div>
+                            <p style="text-align: center; margin-top: 10px;"><small>Relógio B</small></p>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label>Relógio A marca: <input type="number" id="q1a" min="0" max="12" placeholder="horas"> horas</label>
+                    </div>
+                    <div class="input-field">
+                        <label>Relógio B marca: <input type="number" id="q1b" min="0" max="12" placeholder="horas"> horas</label>
+                    </div>
+                    <button class="btn" onclick="checkExercise1()">Verificar</button>
+                    <div class="result" id="result1"></div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 2:</strong> Complete a sequência de horas (intervalo de 1 hora):</p>
+                    <p>8h → 9h → <input type="number" id="q2a" min="0" max="12" placeholder="?"> → 11h → <input type="number" id="q2b" min="0" max="12" placeholder="?"></p>
+                    <button class="btn" onclick="checkExercise2()">Verificar</button>
+                    <div class="result" id="result2"></div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 3:</strong> Qual é a diferença de tempo entre 2h e 5h?</p>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q3" value="2">
+                            <span>2 horas</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q3" value="3">
+                            <span>3 horas</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q3" value="4">
+                            <span>4 horas</span>
+                        </label>
+                    </div>
+                    <button class="btn" onclick="checkMultipleChoice('q3', '3')">Verificar</button>
+                    <div class="result" id="resultq3"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 2: MINUTOS -->
+        <div id="section2" class="content">
+            <div class="card">
+                <h2>⏱️ Seção 2: Minutos e Segundos</h2>
+                <div class="instructions">
+                    <strong>Objetivo:</strong> Aprender sobre minutos e a relação com horas.
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 1:</strong> Quantos minutos tem 1 hora?</p>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q4" value="30">
+                            <span>30 minutos</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q4" value="60">
+                            <span>60 minutos</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q4" value="120">
+                            <span>120 minutos</span>
+                        </label>
+                    </div>
+                    <button class="btn" onclick="checkMultipleChoice('q4', '60')">Verificar</button>
+                    <div class="result" id="resultq4"></div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 2:</strong> Complete:</p>
+                    <p>2 horas = <input type="number" id="q5" min="0" max="300" placeholder="?"> minutos</p>
+                    <button class="btn" onclick="checkExercise5()">Verificar</button>
+                    <div class="result" id="result5"></div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 3:</strong> Se você estuda de 14h às 15h30, quanto tempo você estuda?</p>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q6" value="1">
+                            <span>1 hora</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q6" value="1.5">
+                            <span>1 hora e 30 minutos</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q6" value="2">
+                            <span>2 horas</span>
+                        </label>
+                    </div>
+                    <button class="btn" onclick="checkMultipleChoice('q6', '1.5')">Verificar</button>
+                    <div class="result" id="resultq6"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 3: DIAS DA SEMANA -->
+        <div id="section3" class="content">
+            <div class="card">
+                <h2>📅 Seção 3: Dias da Semana</h2>
+                <div class="instructions">
+                    <strong>Objetivo:</strong> Dominar os dias da semana e suas sequências.
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 1:</strong> Qual é o terceiro dia da semana?</p>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q7" value="terça">
+                            <span>Terça-feira</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q7" value="quarta">
+                            <span>Quarta-feira</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q7" value="quinta">
+                            <span>Quinta-feira</span>
+                        </label>
+                    </div>
+                    <button class="btn" onclick="checkMultipleChoice('q7', 'terça')">Verificar</button>
+                    <div class="result" id="resultq7"></div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 2:</strong> Se hoje é quinta-feira, que dia será amanhã?</p>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q8" value="quinta">
+                            <span>Quinta-feira</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q8" value="sexta">
+                            <span>Sexta-feira</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q8" value="sabado">
+                            <span>Sábado</span>
+                        </label>
+                    </div>
+                    <button class="btn" onclick="checkMultipleChoice('q8', 'sexta')">Verificar</button>
+                    <div class="result" id="resultq8"></div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 3:</strong> Complete a sequência:</p>
+                    <p>Segunda, <input type="text" id="q9a" placeholder="?"> , Quarta, Quinta, <input type="text" id="q9b" placeholder="?"></p>
+                    <button class="btn" onclick="checkExercise9()">Verificar</button>
+                    <div class="result" id="result9"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 4: MESES E CALENDÁRIO -->
+        <div id="section4" class="content">
+            <div class="card">
+                <h2>📆 Seção 4: Meses e Calendário</h2>
+                <div class="instructions">
+                    <strong>Objetivo:</strong> Conhecer os meses do ano e ler calendários.
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 1:</strong> Em que mês estamos?</p>
+                    <select id="q10" class="form-control" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; width: 200px;">
+                        <option value="">Selecione um mês...</option>
+                        <option value="janeiro">Janeiro</option>
+                        <option value="fevereiro">Fevereiro</option>
+                        <option value="marco">Março</option>
+                        <option value="abril">Abril</option>
+                        <option value="maio">Maio</option>
+                        <option value="junho">Junho</option>
+                        <option value="julho">Julho</option>
+                        <option value="agosto">Agosto</option>
+                        <option value="setembro">Setembro</option>
+                        <option value="outubro">Outubro</option>
+                        <option value="novembro">Novembro</option>
+                        <option value="dezembro">Dezembro</option>
+                    </select>
+                    <button class="btn" onclick="checkExercise10()">Verificar</button>
+                    <div class="result" id="result10"></div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 2:</strong> Quantos meses tem um ano?</p>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q11" value="10">
+                            <span>10 meses</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q11" value="12">
+                            <span>12 meses</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q11" value="24">
+                            <span>24 meses</span>
+                        </label>
+                    </div>
+                    <button class="btn" onclick="checkMultipleChoice('q11', '12')">Verificar</button>
+                    <div class="result" id="resultq11"></div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Exercício 3:</strong> Quantos dias tem uma semana?</p>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q12" value="5">
+                            <span>5 dias</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q12" value="7">
+                            <span>7 dias</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q12" value="10">
+                            <span>10 dias</span>
+                        </label>
+                    </div>
+                    <button class="btn" onclick="checkMultipleChoice('q12', '7')">Verificar</button>
+                    <div class="result" id="resultq12"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 5: PROBLEMAS E DESAFIOS -->
+        <div id="section5" class="content">
+            <div class="card">
+                <h2>🎯 Seção 5: Desafios Práticos</h2>
+                <div class="instructions">
+                    <strong>Objetivo:</strong> Resolver problemas do dia a dia com medição de tempo.
+                </div>
+
+                <div class="question">
+                    <p><strong>Desafio 1:</strong> Maria saiu de casa às 6h da manhã e chegou no trabalho às 7h13. Quanto tempo ela demorou?</p>
+                    <div class="input-field">
+                        <input type="number" id="q13" min="0" max="120" placeholder="minutos">
+                        <span>minutos</span>
+                    </div>
+                    <button class="btn" onclick="checkExercise13()">Verificar</button>
+                    <div class="result" id="result13"></div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Desafio 2:</strong> Um show começa às 21h30 e tem 2 horas e meia de duração. A que horas termina?</p>
+                    <div class="input-field">
+                        <input type="number" id="q14h" min="0" max="23" placeholder="horas">
+                        <span>h</span>
+                        <input type="number" id="q14m" min="0" max="59" placeholder="minutos">
+                        <span>min</span>
+                    </div>
+                    <button class="btn" onclick="checkExercise14()">Verificar</button>
+                    <div class="result" id="result14"></div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Desafio 3:</strong> Tiago tem uma festa de 2 horas começando às 18h30. A que horas termina?</p>
+                    <div class="input-field">
+                        <input type="number" id="q15h" min="0" max="23" placeholder="horas">
+                        <span>h</span>
+                        <input type="number" id="q15m" min="0" max="59" placeholder="minutos">
+                        <span>min</span>
+                    </div>
+                    <button class="btn" onclick="checkExercise15()">Verificar</button>
+                    <div class="result" id="result15"></div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Desafio 4:</strong> Se Vitoria tomou um remédio às 8h e precisa tomar a cada 8 horas, a que horas ela tomará a próxima dose?</p>
+                    <div class="input-field">
+                        <input type="number" id="q16h" min="0" max="23" placeholder="horas">
+                        <span>horas</span>
+                    </div>
+                    <button class="btn" onclick="checkExercise16()">Verificar</button>
+                    <div class="result" id="result16"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 6: REVISÃO FINAL -->
+        <div id="section6" class="content">
+            <div class="card">
+                <h2>✅ Seção 6: Teste Final</h2>
+                <div class="instructions">
+                    <strong>Objetivo:</strong> Teste seus conhecimentos em um desafio completo!
+                </div>
+
+                <div class="question">
+                    <p><strong>Pergunta 1:</strong> Qual é o 7º dia da semana?</p>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="final1" value="sabado">
+                            <span>Sábado</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="final1" value="domingo">
+                            <span>Domingo</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="final1" value="segunda">
+                            <span>Segunda-feira</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Pergunta 2:</strong> 3 horas são quantos minutos?</p>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="final2" value="120">
+                            <span>120 minutos</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="final2" value="180">
+                            <span>180 minutos</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="final2" value="240">
+                            <span>240 minutos</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Pergunta 3:</strong> Se um evento começa às 14h e dura 1 hora e 45 minutos, a que horas termina?</p>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="final3" value="15:45">
+                            <span>15h45</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="final3" value="15:30">
+                            <span>15h30</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="final3" value="16:00">
+                            <span>16h00</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <p><strong>Pergunta 4:</strong> Qual mês vem depois de setembro?</p>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="final4" value="julho">
+                            <span>Julho</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="final4" value="outubro">
+                            <span>Outubro</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="final4" value="novembro">
+                            <span>Novembro</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkFinalTest()">Enviar Teste Final</button>
+                <div id="finalScore" class="score-display" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializa a navegação
+        function initNavigation() {
+            const sections = 6;
+            const navButtons = document.getElementById('navButtons');
+            
+            for (let i = 1; i <= sections; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn' + (i === 1 ? ' active' : '');
+                btn.textContent = `Seção ${i}`;
+                btn.onclick = () => goToSection(i);
+                navButtons.appendChild(btn);
+            }
+        }
+
+        function goToSection(num) {
+            // Esconde todos os conteúdos
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`section${i}`).classList.remove('active');
+            }
+            
+            // Mostra a seção selecionada
+            document.getElementById(`section${num}`).classList.add('active');
+            
+            // Atualiza botões de navegação
+            document.querySelectorAll('.nav-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index === num - 1);
+            });
+            
+            // Atualiza barra de progresso
+            updateProgress(num);
+            
+            // Scroll para o topo
+            window.scrollTo(0, 0);
+        }
+
+        function updateProgress(currentSection) {
+            const progress = (currentSection / 6) * 100;
+            document.querySelector('.progress-fill').style.width = progress + '%';
+        }
+
+        // Verificações de exercícios
+        function checkExercise1() {
+            const a = parseInt(document.getElementById('q1a').value);
+            const b = parseInt(document.getElementById('q1b').value);
+            const result1 = document.getElementById('result1');
+            
+            if (!a || !b) {
+                result1.className = 'result show incorrect';
+                result1.textContent = '❌ Por favor, preencha os dois campos.';
+                return;
+            }
+            
+            const correctA = 4; // 4h e 0min
+            const correctB = 6; // 6h e 30min
+            
+            if (a === correctA && b === correctB) {
+                result1.className = 'result show correct';
+                result1.textContent = '✅ Correto! Relógio A: 4h, Relógio B: 6h30';
+            } else {
+                result1.className = 'result show incorrect';
+                result1.textContent = `❌ Incorreto. A resposta correta é: A = ${correctA}h, B = ${correctB}h30`;
+            }
+        }
+
+        function checkExercise2() {
+            const a = parseInt(document.getElementById('q2a').value);
+            const b = parseInt(document.getElementById('q2b').value);
+            const result2 = document.getElementById('result2');
+            
+            if (!a || !b) {
+                result2.className = 'result show incorrect';
+                result2.textContent = '❌ Por favor, preencha os campos.';
+                return;
+            }
+            
+            if (a === 10 && b === 12) {
+                result2.className = 'result show correct';
+                result2.textContent = '✅ Correto! 8h → 9h → 10h → 11h → 12h';
+            } else {
+                result2.className = 'result show incorrect';
+                result2.textContent = '❌ Incorreto. Sequência: 8h → 9h → 10h → 11h → 12h';
+            }
+        }
+
+        function checkExercise5() {
+            const answer = parseInt(document.getElementById('q5').value);
+            const result5 = document.getElementById('result5');
+            
+            if (!answer) {
+                result5.className = 'result show incorrect';
+                result5.textContent = '❌ Por favor, preencha o campo.';
+                return;
+            }
+            
+            if (answer === 120) {
+                result5.className = 'result show correct';
+                result5.textContent = '✅ Correto! 2 horas = 120 minutos (60 + 60)';
+            } else {
+                result5.className = 'result show incorrect';
+                result5.textContent = '❌ Incorreto. 2 horas = 120 minutos';
+            }
+        }
+
+        function checkExercise9() {
+            const a = document.getElementById('q9a').value.toLowerCase().trim();
+            const b = document.getElementById('q9b').value.toLowerCase().trim();
+            const result9 = document.getElementById('result9');
+            
+            if (!a || !b) {
+                result9.className = 'result show incorrect';
+                result9.textContent = '❌ Por favor, preencha os campos.';
+                return;
+            }
+            
+            if ((a === 'terça' || a === 'terca') && (b === 'sexta' || b === 'sexta-feira')) {
+                result9.className = 'result show correct';
+                result9.textContent = '✅ Correto! Segunda, Terça, Quarta, Quinta, Sexta';
+            } else {
+                result9.className = 'result show incorrect';
+                result9.textContent = '❌ Incorreto. Sequência: Segunda, Terça, Quarta, Quinta, Sexta';
+            }
+        }
+
+        function checkExercise10() {
+            const month = document.getElementById('q10').value;
+            const result10 = document.getElementById('result10');
+            
+            const currentMonth = new Date().toLocaleString('pt-BR', { month: 'long' }).replace('de ', '');
+            
+            if (!month) {
+                result10.className = 'result show incorrect';
+                result10.textContent = '❌ Por favor, selecione um mês.';
+                return;
+            }
+            
+            if (month === 'dezembro') {
+                result10.className = 'result show correct';
+                result10.textContent = '✅ Correto! Estamos em Dezembro de 2025!';
+            } else {
+                result10.className = 'result show incorrect';
+                result10.textContent = `❌ Incorreto. Estamos em Dezembro de 2025!`;
+            }
+        }
+
+        function checkExercise13() {
+            const answer = parseInt(document.getElementById('q13').value);
+            const result13 = document.getElementById('result13');
+            
+            if (!answer) {
+                result13.className = 'result show incorrect';
+                result13.textContent = '❌ Por favor, preencha o campo.';
+                return;
+            }
+            
+            if (answer === 13) {
+                result13.className = 'result show correct';
+                result13.textContent = '✅ Correto! De 6h para 7h13 = 1 hora e 13 minutos = 73 minutos. Ou 13 minutos se for apenas a parte dos minutos!';
+            } else if (answer === 73) {
+                result13.className = 'result show correct';
+                result13.textContent = '✅ Correto! De 6h para 7h13 = 1 hora e 13 minutos = 73 minutos!';
+            } else {
+                result13.className = 'result show incorrect';
+                result13.textContent = '❌ Incorreto. De 6h para 7h13 = 1 hora e 13 minutos (ou 73 minutos).';
+            }
+        }
+
+        function checkExercise14() {
+            const h = parseInt(document.getElementById('q14h').value);
+            const m = parseInt(document.getElementById('q14m').value);
+            const result14 = document.getElementById('result14');
+            
+            if (!h && h !== 0 || !m && m !== 0) {
+                result14.className = 'result show incorrect';
+                result14.textContent = '❌ Por favor, preencha os campos.';
+                return;
+            }
+            
+            if (h === 0 && m === 0) {
+                result14.className = 'result show correct';
+                result14.textContent = '✅ Correto! 21h30 + 2h30 = 00h00 (meia-noite)';
+            } else {
+                result14.className = 'result show incorrect';
+                result14.textContent = '❌ Incorreto. 21h30 + 2h30 = 00h00 (meia-noite ou 24h00)';
+            }
+        }
+
+        function checkExercise15() {
+            const h = parseInt(document.getElementById('q15h').value);
+            const m = parseInt(document.getElementById('q15m').value);
+            const result15 = document.getElementById('result15');
+            
+            if (!h && h !== 0 || !m && m !== 0) {
+                result15.className = 'result show incorrect';
+                result15.textContent = '❌ Por favor, preencha os campos.';
+                return;
+            }
+            
+            if (h === 20 && m === 30) {
+                result15.className = 'result show correct';
+                result15.textContent = '✅ Correto! 18h30 + 2 horas = 20h30';
+            } else {
+                result15.className = 'result show incorrect';
+                result15.textContent = '❌ Incorreto. 18h30 + 2 horas = 20h30';
+            }
+        }
+
+        function checkExercise16() {
+            const h = parseInt(document.getElementById('q16h').value);
+            const result16 = document.getElementById('result16');
+            
+            if (!h && h !== 0) {
+                result16.className = 'result show incorrect';
+                result16.textContent = '❌ Por favor, preencha o campo.';
+                return;
+            }
+            
+            if (h === 16) {
+                result16.className = 'result show correct';
+                result16.textContent = '✅ Correto! 8h + 8 horas = 16h';
+            } else {
+                result16.className = 'result show incorrect';
+                result16.textContent = '❌ Incorreto. 8h + 8 horas = 16h';
+            }
+        }
+
+        function checkMultipleChoice(name, correctAnswer) {
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const resultId = 'result' + name;
+            const result = document.getElementById(resultId);
+            
+            if (!selected) {
+                result.className = 'result show incorrect';
+                result.textContent = '❌ Por favor, selecione uma opção.';
+                return;
+            }
+            
+            if (selected.value === correctAnswer) {
+                result.className = 'result show correct';
+                result.textContent = '✅ Correto!';
+            } else {
+                result.className = 'result show incorrect';
+                result.textContent = '❌ Incorreto. Tente novamente!';
+            }
+        }
+
+        function checkFinalTest() {
+            let score = 0;
+            const totalQuestions = 4;
+            
+            // Verifica pergunta 1
+            const final1 = document.querySelector('input[name="final1"]:checked');
+            if (final1 && final1.value === 'domingo') score++;
+            
+            // Verifica pergunta 2
+            const final2 = document.querySelector('input[name="final2"]:checked');
+            if (final2 && final2.value === '180') score++;
+            
+            // Verifica pergunta 3
+            const final3 = document.querySelector('input[name="final3"]:checked');
+            if (final3 && final3.value === '15:45') score++;
+            
+            // Verifica pergunta 4
+            const final4 = document.querySelector('input[name="final4"]:checked');
+            if (final4 && final4.value === 'outubro') score++;
+            
+            const scoreDisplay = document.getElementById('finalScore');
+            const percentage = (score / totalQuestions) * 100;
+            
+            scoreDisplay.style.display = 'block';
+            scoreDisplay.innerHTML = `
+                <strong>Resultado Final: ${score}/${totalQuestions} acertos (${Math.round(percentage)}%)</strong>
+                <p style="margin-top: 10px; font-size: 0.95em;">
+                    ${percentage === 100 ? '🎉 Parabéns! Você está preparado!' : 
+                      percentage >= 75 ? '👏 Muito bom! Releia o conteúdo para melhorar mais.' :
+                      percentage >= 50 ? '📚 Bom começo! Continue estudando.' :
+                      '💪 Dedique-se mais ao estudo. Você consegue!'}
+                </p>
+            `;
+        }
+
+        // Inicializa ao carregar
+        initNavigation();
+    </script>
+</body>
+</html>
